@@ -8,5 +8,13 @@ The background is something I found online. Simple triangles drawn through Canva
 
 ## Tech
 
-- <u>Frontend</u>: **HTML**, **CSS**, **JS**
-- <u>Backend</u>: **Rust**, **GLSL**
+- Frontend: **HTML**, **CSS**, **JS**
+- Backend: **Rust**, **GLSL**
+
+## Screenshots
+
+| Job Postings                                            | Submitted Applications                                      |
+| ------------------------------------------------------- | ----------------------------------------------------------- |
+| ![Job postings](screenshots/postings%281%29.png)        | ![Submitted applications](screenshots/submitted%281%29.png) |
+| **Dismissed Postings**                                  | **Add Job Posting**                                         |
+| ![Dismissed postings](screenshots/dismissed%281%29.png) | ![Add job posting](screenshots/add-job.png)                 |

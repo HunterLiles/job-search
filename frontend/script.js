@@ -229,20 +229,6 @@ job_form.addEventListener("submit", (event) => {
 document
   .getElementById("add-job")
   .addEventListener("click", () => open_editor());
-document
-  .getElementById("search-jobs")
-  .addEventListener("click", async (event) => {
-    const button = event.currentTarget;
-    button.disabled = true;
-    try {
-      await api("/api/search", { method: "POST" });
-    } catch (error) {
-      console.error(error);
-    } finally {
-      await refresh_dashboard().catch(console.error);
-      button.disabled = false;
-    }
-  });
 document.getElementById("cancel-job").addEventListener("click", () => {
   job_dialog.close();
 });

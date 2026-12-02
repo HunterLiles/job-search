@@ -8,7 +8,7 @@ use std::{
     env, fs,
     io::Cursor,
     io::Read,
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -52,16 +52,13 @@ async fn main() -> AppResult<()> {
         fs::create_dir_all(parent)?;
     }
     db::initialize(&path)?;
+    let schedule_connection = db::open(&path)?;
 
     let server = Arc::new(Server::http("127.0.0.1:8000")?);
-    let (search_requests, mut searches) = tokio::sync::mpsc::channel::<Request>(1);
-    let searching = Arc::new(AtomicBool::new(false));
     let stopping = Arc::new(AtomicBool::new(false));
     let mut workers = Vec::new();
     for _ in 0..4 {
         let server = Arc::clone(&server);
-        let search_requests = search_requests.clone();
-        let searching = Arc::clone(&searching);
         let stopping = Arc::clone(&stopping);
         // Each worker owns its connection instead of sharing one behind a lock
         let mut connection = db::open(&path)?;
@@ -86,21 +83,6 @@ async fn main() -> AppResult<()> {
                             ))
                 }) {
                     json_reply(403, json!({"error": "Invalid host or origin."}))
-                } else if request.method() == &Method::Post && request.url() == "/api/search" {
-                    if searching.swap(true, Ordering::Relaxed) {
-                        json_reply(409, json!({"error": "Search already running."}))
-                    } else {
-                        if let Err(error) = search_requests.try_send(request) {
-                            searching.store(false, Ordering::Relaxed);
-                            if let Err(error) = error
-                                .into_inner()
-                                .respond(json_reply(503, json!({"error": "Search unavailable."})))
-                            {
-                                eprintln!("Response error: {error}");
-                            }
-                        }
-                        continue;
-                    }
                 } else {
                     route(&mut request, &mut connection).unwrap_or_else(
                         |ApiError(status, message)| json_reply(status, json!({"error": message})),
@@ -112,25 +94,9 @@ async fn main() -> AppResult<()> {
             }
         }));
     }
-    drop(search_requests);
     println!("Job Search is running at http://127.0.0.1:8000");
     let outcome = tokio::select! {
-        result = async {
-            while let Some(request) = searches.recv().await {
-                let response = match search::run(&path).await {
-                    Ok(()) => reply(204, "application/json", Vec::new()),
-                    Err(error) => {
-                        eprintln!("Job search: {error}");
-                        json_reply(500, json!({"error": "Job search failed."}))
-                    }
-                };
-                searching.store(false, Ordering::Relaxed);
-                if let Err(error) = request.respond(response) {
-                    eprintln!("Response error: {error}");
-                }
-            }
-            Ok(())
-        } => result,
+        _ = run_scheduled_searches(&path, &schedule_connection) => Ok(()),
         result = model::shutdown_signal() => result.map_err(Into::into),
     };
     stopping.store(true, Ordering::Relaxed);
@@ -138,6 +104,24 @@ async fn main() -> AppResult<()> {
         worker.join().map_err(|_| "Request worker stopped")?;
     }
     outcome
+}
+
+async fn run_scheduled_searches(path: &Path, connection: &Connection) {
+    let mut ticks = tokio::time::interval(Duration::from_secs(1));
+    ticks.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+    loop {
+        ticks.tick().await;
+        match db::claim_scheduled_search(connection) {
+            Ok(true) => {
+                println!("Scheduled job search started");
+                if let Err(error) = search::run(path).await {
+                    eprintln!("Job search: {error}");
+                }
+            }
+            Ok(false) => {}
+            Err(error) => eprintln!("Job search schedule: {error}"),
+        }
+    }
 }
 
 fn reply(status: u16, content_type: &str, body: impl Into<Vec<u8>>) -> Reply {

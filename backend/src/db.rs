@@ -1,4 +1,4 @@
-use rusqlite::{Connection, Result, TransactionBehavior, params};
+use rusqlite::{Connection, OptionalExtension, Result, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 use std::{path::Path, time::Duration};
 
@@ -75,6 +75,27 @@ pub fn initialize(path: &Path) -> Result<()> {
         }
     }
     transaction.commit()
+}
+
+pub fn claim_scheduled_search(connection: &Connection) -> Result<bool> {
+    let day: Option<String> = connection
+        .query_row(
+            "SELECT date('now', 'localtime')
+             WHERE strftime('%H:%M', 'now', 'localtime') = '06:30'",
+            [],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let Some(day) = day else {
+        return Ok(false);
+    };
+    // Claim the date before starting the model so a restart cannot run it twice.
+    let added = connection.execute(
+        "INSERT INTO scheduled_searches (run_on) VALUES (?1)
+         ON CONFLICT (run_on) DO NOTHING",
+        [day],
+    )?;
+    Ok(added == 1)
 }
 
 pub fn list_jobs(connection: &mut Connection, view: &str) -> Result<JobList> {

@@ -27,3 +27,7 @@ CREATE TABLE IF NOT EXISTS checked_listings (
   url TEXT PRIMARY KEY,
   checked_on TEXT NOT NULL DEFAULT (date('now', 'localtime'))
 );
+
+CREATE TABLE IF NOT EXISTS scheduled_searches (
+  run_on TEXT PRIMARY KEY NOT NULL
+);

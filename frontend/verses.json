@@ -1,0 +1,29 @@
+{
+  "copyright": "English Standard Version (ESV), © 2001 Crossway. ESV Text Edition: 2025. All rights reserved.",
+  "verses": [
+    {
+      "book": "Psalm",
+      "chapter": 56,
+      "verse": 3,
+      "text": "When I am afraid, I put my trust in you."
+    },
+    {
+      "book": "1 Thessalonians",
+      "chapter": 5,
+      "verse": 16,
+      "text": "Rejoice always,"
+    },
+    {
+      "book": "2 Corinthians",
+      "chapter": 5,
+      "verse": 7,
+      "text": "for we walk by faith, not by sight."
+    },
+    {
+      "book": "1 Thessalonians",
+      "chapter": 5,
+      "verse": 17,
+      "text": "pray without ceasing,"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "query": "Current United States software engineering internships open to undergraduate students. Individual job listings.",
+    "domains": ["linkedin.com"]
+  },
+  {
+    "query": "Current United States part-time software developer or computer science jobs open to students pursuing a degree. Individual job listings.",
+    "domains": ["indeed.com"]
+  },
+  {
+    "query": "Current United States software engineering or data science internships open to undergraduates. Individual job listings.",
+    "domains": ["glassdoor.com", "ziprecruiter.com"]
+  },
+  {
+    "query": "Current United States mathematics statistics applied mathematics internships or part-time jobs open to undergraduates. Individual job listings."
+  },
+  {
+    "query": "Current United States computer graphics C++ game engine or systems programming internships open to undergraduates. Individual job listings."
+  },
+  {
+    "query": "Current United States part-time computer science or mathematics research assistant student jobs open to undergraduates. Individual job listings."
+  }
+]

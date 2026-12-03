@@ -15,6 +15,6 @@ The background is something I found online. Simple triangles drawn through Canva
 
 | Job Postings                                            | Submitted Applications                                      |
 | ------------------------------------------------------- | ----------------------------------------------------------- |
-| ![Job postings](screenshots/postings%281%29.png)        | ![Submitted applications](screenshots/submitted%281%29.png) |
+| ![Job postings](screenshots/postings.png)        | ![Submitted applications](screenshots/submitted.png) |
 | **Dismissed Postings**                                  | **Add Job Posting**                                         |
-| ![Dismissed postings](screenshots/dismissed%281%29.png) | ![Add job posting](screenshots/add-job.png)                 |
+| ![Dismissed postings](screenshots/dismissed.png) | ![Add job posting](screenshots/add-job.png)                 |

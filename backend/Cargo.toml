@@ -4,13 +4,20 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
-rmcp = { version = "3.12", default-features = false, features = ["client", "transport-streamable-http-client-reqwest"] }
+candle-core = "0.11"
+candle-nn = "0.11"
+candle-transformers = "0.11"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls"] }
 rusqlite = { version = "0.43", features = ["bundled"] }
+scraper = { version = "0.25", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tempfile = "3"
 tiny_http = "0.12"
-tokio = { version = "1", features = ["macros", "process", "rt", "signal", "sync", "time"] }
+tokenizers = { version = "0.23", default-features = false, features = ["fancy-regex"] }
+tokio = { version = "1", features = ["macros", "rt", "signal", "sync", "time"] }
 
-[target.'cfg(target_os = "linux")'.dependencies]
-libc = "0.2"
+[profile.dev.package."*"]
+opt-level = 2

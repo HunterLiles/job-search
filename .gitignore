@@ -1,5 +1,6 @@
-target/
-data/
+/backend/target/
+/backend/data/
+/backend/models/
+/data/
 *.sqlite*
 .env
-/backend/models/*.gguf

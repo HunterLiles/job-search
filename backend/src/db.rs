@@ -89,7 +89,7 @@ pub fn claim_scheduled_search(connection: &Connection) -> Result<bool> {
     let Some(day) = day else {
         return Ok(false);
     };
-    // Claim the date before starting the model so a restart cannot run it twice.
+    // Claim the date before starting the search so a restart cannot run it twice.
     let added = connection.execute(
         "INSERT INTO scheduled_searches (run_on) VALUES (?1)
          ON CONFLICT (run_on) DO NOTHING",

@@ -121,10 +121,13 @@ main,
 #buttons {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 10px;
   border-bottom: 1px solid #b5b1ad;
   padding-bottom: 16px;
+}
+
+#search-jobs {
+  margin-inline-start: auto;
 }
 
 .job-view {

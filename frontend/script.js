@@ -229,6 +229,24 @@ job_form.addEventListener("submit", (event) => {
 document
   .getElementById("add-job")
   .addEventListener("click", () => open_editor());
+document
+  .getElementById("search-jobs")
+  .addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const status = document.getElementById("search-status");
+    button.disabled = true;
+    status.hidden = false;
+    status.textContent = "Searching…";
+    try {
+      const { added } = await api("/api/search", { method: "POST" });
+      status.textContent = `Added ${added} new ${added === 1 ? "posting" : "postings"}.`;
+      await refresh_dashboard();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
 document.getElementById("cancel-job").addEventListener("click", () => {
   job_dialog.close();
 });

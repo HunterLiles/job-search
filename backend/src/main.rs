@@ -1,3 +1,4 @@
+mod crawl;
 mod db;
 mod model;
 mod search;
@@ -6,8 +7,7 @@ use rusqlite::{Connection, ErrorCode};
 use serde_json::{Value, json};
 use std::{
     env, fs,
-    io::Cursor,
-    io::Read,
+    io::{self, Cursor, Read},
     path::{Path, PathBuf},
     sync::{
         Arc,
@@ -17,6 +17,10 @@ use std::{
     time::Duration,
 };
 use tiny_http::{Header, Method, Request, Response, Server};
+use tokio::sync::Mutex;
+
+const BIND_ADDRESS: &str = "127.0.0.1:8082";
+const LOCALHOST_ADDRESS: &str = "localhost:8082";
 
 type Reply = Response<Cursor<Vec<u8>>>;
 type ApiResult = Result<Reply, ApiError>;
@@ -54,14 +58,17 @@ async fn main() -> AppResult<()> {
     db::initialize(&path)?;
     let schedule_connection = db::open(&path)?;
 
-    let server = Arc::new(Server::http("127.0.0.1:8000")?);
+    let server = Arc::new(Server::http(BIND_ADDRESS)?);
     let stopping = Arc::new(AtomicBool::new(false));
+    let search_lock = Arc::new(Mutex::new(()));
     let mut workers = Vec::new();
     for _ in 0..4 {
         let server = Arc::clone(&server);
         let stopping = Arc::clone(&stopping);
+        let search_lock = Arc::clone(&search_lock);
         // Each worker owns its connection instead of sharing one behind a lock
         let mut connection = db::open(&path)?;
+        let path = path.clone();
         workers.push(thread::spawn(move || {
             while !stopping.load(Ordering::Relaxed) {
                 let mut request = match server.recv_timeout(Duration::from_secs(1)) {
@@ -75,14 +82,16 @@ async fn main() -> AppResult<()> {
                 // Keep browser requests on the local website
                 let reply = if request.headers().iter().any(|header| {
                     (header.field.equiv("Host")
-                        && !matches!(header.value.as_str(), "localhost:8000" | "127.0.0.1:8000"))
+                        && !matches!(header.value.as_str(), BIND_ADDRESS | LOCALHOST_ADDRESS))
                         || (header.field.equiv("Origin")
                             && !matches!(
-                                header.value.as_str(),
-                                "http://localhost:8000" | "http://127.0.0.1:8000"
+                                header.value.as_str().strip_prefix("http://"),
+                                Some(BIND_ADDRESS | LOCALHOST_ADDRESS)
                             ))
                 }) {
                     json_reply(403, json!({"error": "Invalid host or origin."}))
+                } else if request.method() == &Method::Post && request.url() == "/api/search" {
+                    manual_search(&path, &stopping, &search_lock)
                 } else {
                     route(&mut request, &mut connection).unwrap_or_else(
                         |ApiError(status, message)| json_reply(status, json!({"error": message})),
@@ -94,10 +103,10 @@ async fn main() -> AppResult<()> {
             }
         }));
     }
-    println!("Job Search is running at http://127.0.0.1:8000");
+    println!("Job Search is running at http://{BIND_ADDRESS}");
     let outcome = tokio::select! {
-        _ = run_scheduled_searches(&path, &schedule_connection) => Ok(()),
-        result = model::shutdown_signal() => result.map_err(Into::into),
+        _ = run_scheduled_searches(&path, &schedule_connection, &stopping, &search_lock) => Ok(()),
+        result = shutdown_signal() => result.map_err(Into::into),
     };
     stopping.store(true, Ordering::Relaxed);
     for worker in workers {
@@ -106,16 +115,63 @@ async fn main() -> AppResult<()> {
     outcome
 }
 
-async fn run_scheduled_searches(path: &Path, connection: &Connection) {
+async fn shutdown_signal() -> io::Result<()> {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{SignalKind, signal};
+        let mut terminate = signal(SignalKind::terminate())?;
+        tokio::select! {
+            result = tokio::signal::ctrl_c() => result?,
+            _ = terminate.recv() => {},
+        }
+    }
+    #[cfg(not(unix))]
+    tokio::signal::ctrl_c().await?;
+    Ok(())
+}
+
+fn manual_search(path: &Path, stopping: &AtomicBool, search_lock: &Mutex<()>) -> Reply {
+    let Ok(_permit) = search_lock.try_lock() else {
+        return json_reply(409, json!({"error": "A search is already running."}));
+    };
+    println!("Manual job search started");
+    match search::run(path, stopping) {
+        Ok(added) => json_reply(200, json!({"added": added})),
+        Err(error) => {
+            eprintln!("Manual job search: {error}");
+            json_reply(
+                500,
+                json!({"error": "Search failed. Check the backend terminal."}),
+            )
+        }
+    }
+}
+
+async fn run_scheduled_searches(
+    path: &Path,
+    connection: &Connection,
+    stopping: &Arc<AtomicBool>,
+    search_lock: &Arc<Mutex<()>>,
+) {
     let mut ticks = tokio::time::interval(Duration::from_secs(1));
     ticks.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     loop {
         ticks.tick().await;
         match db::claim_scheduled_search(connection) {
             Ok(true) => {
+                let permit = Arc::clone(search_lock).lock_owned().await;
                 println!("Scheduled job search started");
-                if let Err(error) = search::run(path).await {
-                    eprintln!("Job search: {error}");
+                let path = path.to_owned();
+                let stopping = Arc::clone(stopping);
+                match tokio::task::spawn_blocking(move || {
+                    let _permit = permit;
+                    search::run(&path, &stopping)
+                })
+                .await
+                {
+                    Ok(Ok(_)) => {}
+                    Ok(Err(error)) => eprintln!("Job search: {error}"),
+                    Err(error) => eprintln!("Job search worker: {error}"),
                 }
             }
             Ok(false) => {}

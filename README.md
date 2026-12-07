@@ -4,11 +4,9 @@ This is my personal job search dashboard. At 6:30 AM system time, the Rust backe
 
 There is a small area where I show verses relating to faith and trust in Christ. A small reminder that all things will happen in his plan while on the search for a job. Each verse in stored in a json file that is then read to the html and javascript file.
 
-The background is something I found online. Simple triangles drawn through Canvas2D in JS. The triangles fade in and out uniformally at different times from each other.
-
 ## Tech
 
-- Frontend: **HTML**, **CSS**, **JS**
+- Frontend: **HTML**, **Terminal CSS**, **JS**
 - Backend: **Rust**, **SQLite**, **Candle**
 
 ## Requirements

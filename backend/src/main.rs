@@ -264,9 +264,9 @@ fn route(request: &mut Request, connection: &mut Connection) -> ApiResult {
                 "text/css; charset=utf-8",
                 include_bytes!("../../frontend/styles.css"),
             )),
-            "/background.js" => Some((
-                "text/javascript; charset=utf-8",
-                include_bytes!("../../frontend/background.js"),
+            "/terminal.css" => Some((
+                "text/css; charset=utf-8",
+                include_bytes!("../../frontend/terminal.css"),
             )),
             "/script.js" => Some((
                 "text/javascript; charset=utf-8",

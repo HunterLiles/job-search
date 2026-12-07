@@ -5,18 +5,16 @@
     <meta name="author" content="Hunter Liles" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <link rel="stylesheet" href="terminal.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="icon" type="image/x-icon" href="/images/favicon.ico" />
-    <script src="background.js" type="module"></script>
     <script src="script.js" defer></script>
 
     <title>Job Dashboard</title>
   </head>
 
   <body>
-    <div id="page-background" hidden>
-      <canvas></canvas>
-    </div>
+    <a id="terminal-credit" href="https://terminalcss.xyz/">Terminal CSS</a>
     <header id="page-header">
       <h1>Get That Job G</h1>
       <div id="identity">
@@ -26,6 +24,7 @@
           <a href="mailto:hunter@hunter-liles.com">hunter@hunter-liles.com</a>
         </p>
       </div>
+      <hr />
     </header>
 
     <main>
@@ -39,14 +38,37 @@
         </section>
       </section>
 
-      <section class="display-area">
+      <section class="display-area terminal-card">
         <nav id="buttons">
-          <button onclick="show_section('posts')">Postings</button
-          ><button onclick="show_section('submitted')">Submitted</button
-          ><button onclick="show_section('dismissed')">Dismissed</button
-          ><button id="add-job" type="button">Add Job Posting</button
-          ><button id="search-jobs" type="button">Search</button>
+          <button
+            class="btn btn-default btn-ghost btn-small"
+            type="button"
+            onclick="show_section('posts')"
+          >
+            Postings
+          </button>
+          <button
+            class="btn btn-default btn-ghost btn-small"
+            type="button"
+            onclick="show_section('submitted')"
+          >
+            Submitted
+          </button>
+          <button
+            class="btn btn-default btn-ghost btn-small"
+            type="button"
+            onclick="show_section('dismissed')"
+          >
+            Dismissed
+          </button>
+          <button id="add-job" class="btn btn-default btn-ghost btn-small" type="button">
+            Add Job Posting
+          </button>
+          <button id="search-jobs" class="btn btn-primary btn-small" type="button">
+            Search
+          </button>
         </nav>
+        <hr />
         <p id="search-status" hidden></p>
 
         <section class="job-view" id="posts">
@@ -66,26 +88,30 @@
       </section>
 
       <template id="job-template">
-        <article class="job">
-          <header class="job-heading">
-            <div>
-              <h3 class="title"></h3>
-              <p class="company"></p>
+        <article class="job terminal-card">
+          <div>
+            <header class="job-heading">
+              <div>
+                <h3 class="title"></h3>
+                <p class="company"></p>
+              </div>
+              <span class="status"></span>
+            </header>
+
+            <div class="job-info">
+              <span class="location"></span>
+              <span class="employment-type"></span>
+              <span class="compensation"></span>
+              <span class="job-date"></span>
             </div>
-            <span class="status"></span>
-          </header>
 
-          <div class="job-info">
-            <span class="location"></span>
-            <span class="employment-type"></span>
-            <span class="compensation"></span>
-            <span class="job-date"></span>
+            <footer class="job-footer">
+              <a class="application-url">Open posting</a>
+              <button class="more-info btn btn-default btn-ghost btn-small" type="button">
+                More info
+              </button>
+            </footer>
           </div>
-
-          <footer class="job-footer">
-            <a class="application-url">Open posting</a>
-            <button class="more-info" type="button">More info</button>
-          </footer>
         </article>
       </template>
 
@@ -93,7 +119,9 @@
         <p id="verse-text"></p>
         <span id="verse-reference"></span>
         <div id="verse-actions">
-          <button id="next-verse" type="button">Next</button>
+          <button id="next-verse" class="btn btn-default btn-ghost btn-small" type="button">
+            Next
+          </button>
           <small>© 2001 Crossway</small>
         </div>
       </section>
@@ -117,8 +145,10 @@
       <div class="job-footer">
         <a class="application-url">Open posting</a>
         <form method="dialog" class="actions">
-          <button id="edit-job" type="button">Edit</button>
-          <button autofocus>Close</button>
+          <button id="edit-job" class="btn btn-default btn-ghost btn-small" type="button">
+            Edit
+          </button>
+          <button class="btn btn-default btn-ghost btn-small" autofocus>Close</button>
         </form>
       </div>
     </dialog>
@@ -127,16 +157,14 @@
       <form id="job-form">
         <h2>Add Job Posting</h2>
         <input name="id" type="hidden" />
-        <label
-          >Position <input name="title" maxlength="160" required autofocus
-        /></label>
-        <label>Company <input name="company" maxlength="120" required /></label>
-        <label>Location <input name="location" maxlength="160" /></label>
-        <label
-          >Listing URL <input name="url" type="url" maxlength="2048" required
-        /></label>
-        <label
-          >Status
+        <label>
+          Position <input name="title" type="text" maxlength="160" required autofocus />
+        </label>
+        <label>Company <input name="company" type="text" maxlength="120" required /></label>
+        <label>Location <input name="location" type="text" maxlength="160" /></label>
+        <label>Listing URL <input name="url" type="url" maxlength="2048" required /></label>
+        <label>
+          Status
           <select name="status">
             <option value="opportunity">Posting</option>
             <option value="applied">Submitted</option>
@@ -148,13 +176,17 @@
           </select>
         </label>
         <label>Applied on <input name="applied_on" type="date" /></label>
-        <label
-          >Notes <textarea name="notes" rows="3" maxlength="2000"></textarea>
+        <label>
+          Notes <textarea name="notes" rows="3" maxlength="2000"></textarea>
         </label>
         <div class="actions">
-          <button type="submit">Save</button>
-          <button id="cancel-job" type="button">Cancel</button>
-          <button id="delete-job" type="button" hidden>Delete</button>
+          <button class="btn btn-primary btn-small" type="submit">Save</button>
+          <button id="cancel-job" class="btn btn-default btn-ghost btn-small" type="button">
+            Cancel
+          </button>
+          <button id="delete-job" class="btn btn-error btn-ghost btn-small" type="button" hidden>
+            Delete
+          </button>
         </div>
       </form>
     </dialog>

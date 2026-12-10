@@ -4,10 +4,14 @@ use scraper::{Html, Node};
 use serde::{Deserialize, de::DeserializeOwned};
 use std::{
     collections::HashSet,
+    env, fs,
     io::Read,
+    path::{Path, PathBuf},
     sync::atomic::{AtomicBool, Ordering},
 };
 
+#[derive(Deserialize)]
+#[serde(rename_all = "lowercase")]
 enum Source {
     Greenhouse,
     Lever,
@@ -15,27 +19,37 @@ enum Source {
 
 use Source::{Greenhouse, Lever};
 
-const BOARDS: &[(Source, &str, &str)] = &[
-    (Greenhouse, "2k", "2K"),
-    (Greenhouse, "andurilindustries", "Anduril"),
-    (Greenhouse, "astranis", "Astranis"),
-    (Greenhouse, "cloudflare", "Cloudflare"),
-    (Greenhouse, "databricks", "Databricks"),
-    (Greenhouse, "datadog", "Datadog"),
-    (Greenhouse, "epicgames", "Epic Games"),
-    (Greenhouse, "figma", "Figma"),
-    (Greenhouse, "janestreet", "Jane Street"),
-    (Greenhouse, "roblox", "Roblox"),
-    (Greenhouse, "spacex", "SpaceX"),
-    (Greenhouse, "stripe", "Stripe"),
-    (Greenhouse, "tenstorrent", "Tenstorrent"),
-    (Greenhouse, "twitch", "Twitch"),
-    (Lever, "zoox", "Zoox"),
-];
+#[derive(Deserialize)]
+struct Board {
+    source: Source,
+    slug: String,
+    company: String,
+}
+
+#[derive(Deserialize)]
+struct BoardsFile {
+    board: Vec<Board>,
+}
+
+fn boards_path() -> PathBuf {
+    env::var_os("JOB_SEARCH_BOARDS")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("boards.toml"))
+}
+
+fn load_boards() -> AppResult<Vec<Board>> {
+    let path = boards_path();
+    let parsed: BoardsFile = toml::from_str(&fs::read_to_string(&path)?)
+        .map_err(|error| format!("{}: {error}", path.display()))?;
+    if parsed.board.is_empty() {
+        return Err(format!("{} lists no boards", path.display()).into());
+    }
+    Ok(parsed.board)
+}
 
 pub struct Listing {
     pub title: String,
-    pub company: &'static str,
+    pub company: String,
     pub location: String,
     pub country: Option<String>,
     pub commitment: String,
@@ -135,19 +149,34 @@ pub fn collect(
     seen: &mut HashSet<String>,
     stopping: &AtomicBool,
 ) -> AppResult<Vec<Listing>> {
+    let boards = load_boards()?;
     let mut listings = Vec::new();
     let mut boards_read = 0;
-    for (source, slug, company) in BOARDS {
+    for board in &boards {
         if stopping.load(Ordering::Relaxed) {
             break;
         }
-        let result = match source {
-            Greenhouse => greenhouse(http, slug, company, seen, stopping, &mut listings),
-            Lever => lever(http, slug, company, seen, stopping, &mut listings),
+        let result = match board.source {
+            Greenhouse => greenhouse(
+                http,
+                &board.slug,
+                &board.company,
+                seen,
+                stopping,
+                &mut listings,
+            ),
+            Lever => lever(
+                http,
+                &board.slug,
+                &board.company,
+                seen,
+                stopping,
+                &mut listings,
+            ),
         };
         match result {
             Ok(()) => boards_read += 1,
-            Err(error) => eprintln!("Job board {company}: {error}"),
+            Err(error) => eprintln!("Job board {}: {error}", board.company),
         }
     }
     if boards_read == 0 && !stopping.load(Ordering::Relaxed) {
@@ -163,7 +192,7 @@ pub fn collect(
 fn greenhouse(
     http: &Client,
     slug: &str,
-    company: &'static str,
+    company: &str,
     seen: &mut HashSet<String>,
     stopping: &AtomicBool,
     listings: &mut Vec<Listing>,
@@ -212,7 +241,7 @@ fn greenhouse(
             seen,
             Listing {
                 title: detail.title,
-                company,
+                company: company.to_owned(),
                 location,
                 country: None,
                 commitment,
@@ -232,7 +261,7 @@ fn greenhouse(
 fn lever(
     http: &Client,
     slug: &str,
-    company: &'static str,
+    company: &str,
     seen: &mut HashSet<String>,
     stopping: &AtomicBool,
     listings: &mut Vec<Listing>,
@@ -280,7 +309,7 @@ fn lever(
             seen,
             Listing {
                 title: detail.text,
-                company,
+                company: company.to_owned(),
                 location: if detail.categories.all_locations.is_empty() {
                     detail.categories.location
                 } else {

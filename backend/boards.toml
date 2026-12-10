@@ -1,0 +1,143 @@
+# Employer job boards polled on every search.
+#
+# source:  "greenhouse" or "lever"
+# slug:    board identifier in the employer's ATS
+# company: display name stored with each posting
+#
+# The planned Workday and Eightfold adapters will reuse this [[board]]
+# shape with tenant/site fields.
+
+[[board]]
+source = "greenhouse"
+slug = "2k"
+company = "2K"
+
+[[board]]
+source = "greenhouse"
+slug = "andurilindustries"
+company = "Anduril"
+
+[[board]]
+source = "greenhouse"
+slug = "astranis"
+company = "Astranis"
+
+[[board]]
+source = "greenhouse"
+slug = "cloudflare"
+company = "Cloudflare"
+
+[[board]]
+source = "greenhouse"
+slug = "databricks"
+company = "Databricks"
+
+[[board]]
+source = "greenhouse"
+slug = "datadog"
+company = "Datadog"
+
+[[board]]
+source = "greenhouse"
+slug = "epicgames"
+company = "Epic Games"
+
+[[board]]
+source = "greenhouse"
+slug = "figma"
+company = "Figma"
+
+[[board]]
+source = "greenhouse"
+slug = "janestreet"
+company = "Jane Street"
+
+[[board]]
+source = "greenhouse"
+slug = "roblox"
+company = "Roblox"
+
+[[board]]
+source = "greenhouse"
+slug = "spacex"
+company = "SpaceX"
+
+[[board]]
+source = "greenhouse"
+slug = "stripe"
+company = "Stripe"
+
+[[board]]
+source = "greenhouse"
+slug = "tenstorrent"
+company = "Tenstorrent"
+
+[[board]]
+source = "greenhouse"
+slug = "twitch"
+company = "Twitch"
+
+[[board]]
+source = "lever"
+slug = "zoox"
+company = "Zoox"
+
+[[board]]
+source = "greenhouse"
+slug = "anthropic"
+company = "Anthropic"
+
+[[board]]
+source = "greenhouse"
+slug = "rocketlab"
+company = "Rocket Lab"
+
+[[board]]
+source = "greenhouse"
+slug = "nuro"
+company = "Nuro"
+
+[[board]]
+source = "greenhouse"
+slug = "vercel"
+company = "Vercel"
+
+[[board]]
+source = "greenhouse"
+slug = "airbnb"
+company = "Airbnb"
+
+[[board]]
+source = "greenhouse"
+slug = "coinbase"
+company = "Coinbase"
+
+[[board]]
+source = "greenhouse"
+slug = "dropbox"
+company = "Dropbox"
+
+[[board]]
+source = "greenhouse"
+slug = "instacart"
+company = "Instacart"
+
+[[board]]
+source = "greenhouse"
+slug = "ramp"
+company = "Ramp"
+
+[[board]]
+source = "greenhouse"
+slug = "brex"
+company = "Brex"
+
+[[board]]
+source = "greenhouse"
+slug = "psiquantum"
+company = "PsiQuantum"
+
+[[board]]
+source = "greenhouse"
+slug = "ionq"
+company = "IonQ"

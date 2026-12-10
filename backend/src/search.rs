@@ -193,7 +193,7 @@ pub fn run(path: &Path, stopping: &AtomicBool) -> AppResult<usize> {
         }
         let job = db::JobInput {
             title: listing.title.chars().take(160).collect(),
-            company: listing.company.into(),
+            company: listing.company.clone(),
             location: display_location(&listing.location),
             url: listing.url.clone(),
             status: "opportunity".into(),

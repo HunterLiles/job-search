@@ -18,6 +18,7 @@ tempfile = "3"
 tiny_http = "0.12"
 tokenizers = { version = "0.23", default-features = false, features = ["fancy-regex"] }
 tokio = { version = "1", features = ["macros", "rt", "signal", "sync", "time"] }
+toml = "0.8"
 
 [profile.dev.package."*"]
 opt-level = 2

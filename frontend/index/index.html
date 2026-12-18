@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Index</title>
+    <meta name="viewport" content="width=device-width, initial-scale= 1.0" />
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/terminal.css@0.7.4/dist/terminal.min.css"
+    />
+    <link rel="stylesheet" href="/index/index.css" />
+    <script src="/index/index.js" defer></script>
+  </head>
+
+  <body class="terminal">
+    <header id="banner">
+      <h1 class="terminal-prompt">Get That Job G</h1>
+
+      <!-- Instead of buttons, maybe have keybindings? -->
+      <nav id="nav-postings" class="btn-group">
+        <button class="btn btn-default" onclick="show('posting')">
+          postings
+        </button>
+        <button class="btn btn-default" onclick="show('submitted')">
+          submitted
+        </button>
+        <button class="btn btn-error" onclick="show('rejected')">
+          rejected
+        </button>
+      </nav>
+    </header>
+
+    <main id="postings" class="terminal-timeline">
+      <div id="posting" class="terminal-card">
+        <header id="title">Job Name</header>
+        <p id="desc">description</p>
+        <a id="link">post link</a>
+      </div>
+      <div id="submitted" class="terminal-card" hidden>
+        <header id="title">Job Name</header>
+        <p id="desc">description</p>
+        <a id="link">post link</a>
+        <code>submitted</code>
+      </div>
+      <div id="rejected" class="terminal-card" hidden>
+        <header id="title">Job Name</header>
+        <p id="desc">description</p>
+        <a id="link">post link</a>
+        <code>rejected</code>
+      </div>
+    </main>
+
+    <footer id="verse">
+      <p>
+        Therefore I tell you, whatever you ask in prayer, believe that you ahve
+        received it, and it will be yours.
+      </p>
+      <cite>Mark 11:24</cite>
+    </footer>
+  </body>
+</html>

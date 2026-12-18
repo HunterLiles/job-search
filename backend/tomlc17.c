@@ -2976,9 +2976,9 @@ static void scan_restore(scanner_t *sp, scanner_state_t mark) {
 
 // Return the next token
 static int scan_next(scanner_t *sp, bool keymode, token_t *tok) {
-  static const toktyp_t map[128] = {
-      ['\n'] = TOK_ENDL, ['.'] = TOK_DOT,    ['='] = TOK_EQUAL,
-      [','] = TOK_COMMA, ['{'] = TOK_LBRACE, ['}'] = TOK_RBRACE};
+  static const toktyp_t map[128] = {['\n'] = TOK_ENDL,  ['.'] = TOK_DOT,
+                                    ['='] = TOK_EQUAL,  [','] = TOK_COMMA,
+                                    ['{'] = TOK_LBRACE, ['}'] = TOK_RBRACE};
 again:
   *tok = mktoken(sp, TOK_FIN);
 

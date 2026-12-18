@@ -43,6 +43,9 @@ int main(void) {
   printf("Port: %d\n", server.port);
 
   // change directory
+  //
+  // NOTE : Changing directories like this can cause problems in multi-threaded
+  // environments. Once like this should be fine if it is shared.
   if (chdir("frontend") == -1) {
     perror("chdir failed");
     return EXIT_FAILURE;
@@ -208,9 +211,10 @@ void build_http_response(const char *file_name, const char *file_ext,
   if (file_fd == -1) {
     status = "404 Not Found";
     mime_type = "text/html";
+    file_name = "404/404.html";
 
-    printf("Failed, opening 404.html\n");
-    file_fd = open("404/404.html", O_RDONLY);
+    printf("Error, opening %s\n", file_name);
+    file_fd = open(file_name, O_RDONLY);
   }
 
   *response_len = snprintf(response, BUFFER_SIZE,

@@ -28,7 +28,6 @@ void build_http_response(const char *file_name, const char *file_ext,
 void *handle_client(void *arg);
 
 volatile sig_atomic_t running = 1;
-void stop_server(int sig) { running = 0; } // graceful shutdown
 
 struct Server {
   int port;
@@ -52,8 +51,6 @@ int main(void) {
   }
 
   struct sigaction sa = {0};
-  sa.sa_handler = stop_server;
-  sigemptyset(&sa.sa_mask);
 
   sigaction(SIGINT, &sa, NULL);
   sigaction(SIGTERM, &sa, NULL);

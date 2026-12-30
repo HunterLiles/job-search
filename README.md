@@ -1,8 +1,14 @@
-# Job Dashboard
+# job dashboard
 
 Simple job searching dashboard that has a custom C web server running the terminal.css frontend.
 
-## TODO
-- Web crawling
-  - Needs as many sites and methods as possible
-- JSON parsing
+## screenshots
+
+[home](sc/home_page.png)
+[404](sc/404.png)
+
+## build / compile
+
+Make sure you have Make installed so all you have to do is just run :
+
+`make`

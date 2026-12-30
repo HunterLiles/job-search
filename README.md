@@ -4,8 +4,9 @@ Simple job searching dashboard that has a custom C web server running the termin
 
 ## screenshots
 
-[home](sc/home_page.png)
-[404](sc/404.png)
+| home page | 404 page |
+|:--:|:--:|
+| ![home](sc/home_page.png) | ![404](sc/404.png) |
 
 ## build / compile
 
